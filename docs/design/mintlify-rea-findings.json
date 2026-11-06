@@ -1,0 +1,51 @@
+{
+  "source": "https://www.mintlify.com/",
+  "rea_version": "6.8.0",
+  "evidence_id": "ev_839b79707b21873ac451145b781c8055166b47fe91aff008db22ddfafeb77774",
+  "asset_sources": [
+    {
+      "url": "https://www.mintlify.com/_next/static/chunks/090482f1c80928ef.css",
+      "file": "asset-00.css",
+      "bytes": 3310,
+      "sha256": "d47787171a4bee470e02d3932826c7340e68018833ab0290802f590927a82636"
+    },
+    {
+      "url": "https://www.mintlify.com/_next/static/chunks/6f46ae837aef1eb0.css",
+      "file": "asset-01.css",
+      "bytes": 451531,
+      "sha256": "d956403ab10cd27c74aeb9ea73c86292c9d29f1aff1a870da94efb4edb779970"
+    },
+    {
+      "url": "https://www.mintlify.com/_next/static/chunks/7aedc7ccad8241e0.js",
+      "file": "asset-22.js",
+      "bytes": 34122,
+      "sha256": "360cbeb333c8b8145bfe1daddd30afd0b26b1757e0ca4b5dcbfc0c61d3824378"
+    }
+  ],
+  "source_selection": [
+    "asset-22.js"
+  ],
+  "inspection": "static; source bytes not executed",
+  "limitations": [
+    "One selected JavaScript asset; other runtime components not analyzed.",
+    "CSS tokens read directly from downloaded stylesheets; not a live REA computed-style capture.",
+    "Default ribbon settings do not establish all runtime homepage overrides.",
+    "MCP initialize/tools-list/session smoke test passed; active chat tool discovery requires Codex reconnect."
+  ],
+  "applied_design": {
+    "canvas": "#08090a",
+    "text": "#ffffff",
+    "muted_text": "rgba(255,255,255,0.6)",
+    "border": "rgba(255,255,255,0.07)",
+    "brand": "#18e299",
+    "ribbon_gradient": [
+      "#18e299",
+      "#baff24"
+    ],
+    "ribbon_strands": 24,
+    "primary_button_radius": 4,
+    "ui_font": "Inter",
+    "display_reference": "Arizona Flare",
+    "display_substitute": "Instrument Serif"
+  }
+}

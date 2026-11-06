@@ -1,0 +1,26 @@
+import {integrationSpecs} from './integration-specs';
+export const platformIds=['google','meta','linkedin','openai','taboola','x','microsoft','tiktok','amazon','reddit','snapchat','pinterest','apple','spotify','outbrain','quora','perplexity'] as const;
+export type PlatformId=typeof platformIds[number];
+export interface PlatformDefinition {id:PlatformId;name:string;category:'Search & AI'|'Social'|'Native & discovery'|'Commerce & apps';color:string;description:string;live:boolean;status:string;docs:string;}
+export const platforms:PlatformDefinition[]=[
+{id:'google',name:'Google Ads',category:'Search & AI',color:'#4285f4',description:'Search, YouTube, Display, Shopping and supported AI inventory.',live:true,status:'Token connection',docs:'https://developers.google.com/google-ads/api/docs/start'},
+{id:'meta',name:'Meta Ads',category:'Social',color:'#3285ff',description:'Facebook, Instagram and eligible Threads placements.',live:true,status:'Token connection',docs:'https://developers.facebook.com/docs/marketing-apis/'},
+{id:'linkedin',name:'LinkedIn Ads',category:'Social',color:'#0a66c2',description:'Reach professional audiences and business decision makers.',live:true,status:'Read & manage',docs:'https://learn.microsoft.com/en-us/linkedin/marketing/'},
+{id:'openai',name:'ChatGPT Ads',category:'Search & AI',color:'#88dcc0',description:'Conversational ad inventory for approved advertiser accounts.',live:true,status:'Advertiser key',docs:'https://developers.openai.com/ads/api-overview'},
+{id:'taboola',name:'Taboola',category:'Native & discovery',color:'#3984ff',description:'Native discovery campaigns across publisher inventory.',live:true,status:'Read, status & reports',docs:'https://developers.taboola.com/backstage-api/reference/welcome'},
+{id:'x',name:'X / Twitter',category:'Social',color:'#ffffff',description:'Promoted posts and conversations through OAuth 1.0a Ads API access.',live:false,status:'Drafts & CSV import',docs:'https://docs.x.com/'},
+{id:'microsoft',name:'Microsoft Ads',category:'Search & AI',color:'#00a4ef',description:'Bing and eligible Copilot inventory through Microsoft Advertising.',live:false,status:'Drafts & CSV import',docs:'https://learn.microsoft.com/en-us/advertising/'},
+{id:'tiktok',name:'TikTok Ads',category:'Social',color:'#25f4ee',description:'Short-form video and discovery-led advertising.',live:false,status:'Drafts & CSV import',docs:'https://business-api.tiktok.com/portal/docs'},
+{id:'amazon',name:'Amazon Ads',category:'Commerce & apps',color:'#ff9900',description:'Sponsored advertising and shopping-focused audiences.',live:false,status:'Drafts & CSV import',docs:'https://advertising.amazon.com/API/docs/en-us'},
+{id:'reddit',name:'Reddit Ads',category:'Social',color:'#ff4500',description:'Community and interest-based advertising.',live:false,status:'Drafts & CSV import',docs:'https://ads-api.reddit.com/docs/'},
+{id:'snapchat',name:'Snapchat Ads',category:'Social',color:'#fffc00',description:'Mobile-first stories, video and discovery placements.',live:false,status:'Drafts & CSV import',docs:'https://developers.snap.com/api/marketing-api/Ads-API/introduction'},
+{id:'pinterest',name:'Pinterest Ads',category:'Native & discovery',color:'#e60023',description:'Visual discovery for products, ideas and inspiration.',live:false,status:'Drafts & CSV import',docs:'https://developers.pinterest.com/docs/api/v5/'},
+{id:'apple',name:'Apple Ads',category:'Commerce & apps',color:'#b7bbca',description:'App discovery advertising in the App Store.',live:false,status:'Drafts & CSV import',docs:'https://developer.apple.com/documentation/apple_ads'},
+{id:'spotify',name:'Spotify Ads',category:'Native & discovery',color:'#1ed760',description:'Audio and video advertising for engaged listeners.',live:false,status:'Drafts & CSV import',docs:'https://developer.spotify.com/documentation/ads-api'},
+{id:'outbrain',name:'Outbrain',category:'Native & discovery',color:'#f96c32',description:'Native recommendations and publisher discovery campaigns.',live:false,status:'Drafts & CSV import',docs:'https://amplifyv01.docs.apiary.io/'},
+{id:'quora',name:'Quora Ads',category:'Native & discovery',color:'#b92b23',description:'Reach audiences exploring questions and purchase decisions.',live:false,status:'Drafts & CSV import',docs:'https://business.quora.com/'},
+{id:'perplexity',name:'Perplexity',category:'Search & AI',color:'#72b6bd',description:'Partner advertising exploration. A public campaign API is not verified.',live:false,status:'Partner access / import',docs:'https://www.perplexity.ai/hub/blog/why-we-re-experimenting-with-advertising'},
+];
+// Adapter readiness is separate from verified advertiser credentials.
+for(const platform of platforms){const spec=integrationSpecs[platform.id];if(spec){platform.live=true;platform.status=spec.create?'Campaign API & daily reports':'Campaign management & reports';platform.docs=spec.docs;}else if(platform.id==='quora'){platform.status='Partner API / CSV import';platform.docs='https://business.quora.com/api-partners';platform.description='Quora campaign API access is partner-based; a public CRUD contract is not verified.';}}
+export const platformById=(id:string)=>platforms.find(p=>p.id===id);

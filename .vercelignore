@@ -1,0 +1,16 @@
+.git
+node_modules
+**/node_modules
+.env*
+**/.env*
+.data
+**/.data
+.expo
+**/.expo
+.turbo
+**/.turbo
+apps/client/android
+apps/client/dist
+apps/api/dist
+artifacts
+docs/previews

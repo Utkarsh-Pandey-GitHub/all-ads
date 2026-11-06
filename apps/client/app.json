@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "AdOps AI",
+    "slug": "adops-ai",
+    "scheme": "adopsai",
+    "version": "1.0.0",
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "com.adopsai.app",
+      "usesCleartextTraffic": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "themeColor": "#08090a"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#08090a"
+  }
+}

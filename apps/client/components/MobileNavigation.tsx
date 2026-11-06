@@ -1,0 +1,11 @@
+import React,{useState} from 'react';
+import {View,Text,Pressable,Modal} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import NavigationIcon from './NavigationIcon';
+import {colors,s,Button} from './ui';
+const primary=['Overview','Business','Campaigns','Analytics'];
+const more=['Strategy','Creatives','Weekly review','Connections'];
+export default function MobileNavigation({current,onSelect}:{current:string;onSelect:(tab:string)=>void}){
+ const[open,O]=useState(false);const select=(tab:string)=>{O(false);onSelect(tab);};
+ return <><View accessibilityRole="tablist" style={{flexDirection:'row',borderTopWidth:1,borderColor:colors.line,backgroundColor:colors.bg,paddingTop:8,paddingBottom:4}}>{[...primary,'More'].map(tab=>{const selected=tab==='More'?more.includes(current):current===tab;return <Pressable key={tab} accessibilityRole="tab" accessibilityLabel={tab} accessibilityState={{selected}} onPress={()=>tab==='More'?O(true):select(tab)} style={({pressed})=>({flex:1,minHeight:56,alignItems:'center',justifyContent:'center',gap:6,opacity:pressed?.65:1})}><NavigationIcon name={tab} size={21} color={selected?colors.accent:colors.muted}/><Text style={{fontFamily:'Inter',fontSize:10,color:selected?colors.accent:colors.muted}}>{tab==='Overview'?'Home':tab}</Text></Pressable>})}</View><Modal transparent visible={open} animationType="slide" onRequestClose={()=>O(false)}><View style={{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,.65)'}}><Pressable accessibilityRole="button" accessibilityLabel="Close navigation menu" onPress={()=>O(false)} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/><SafeAreaView edges={['bottom']} accessibilityViewIsModal style={{backgroundColor:colors.surface,borderTopLeftRadius:24,borderTopRightRadius:24,padding:22,gap:14}}><Text style={s.heading}>Your workspace</Text>{more.map(tab=><Pressable accessibilityRole="button" key={tab} onPress={()=>select(tab)} style={{flexDirection:'row',alignItems:'center',gap:16,padding:16,borderRadius:10,backgroundColor:current===tab?'#12261d':colors.raised}}><NavigationIcon name={tab} color={current===tab?colors.accent:colors.muted}/><Text style={[s.body,{color:colors.ink}]}>{tab}</Text></Pressable>)}<Button secondary title="Close" onPress={()=>O(false)}/></SafeAreaView></View></Modal></>;
+}

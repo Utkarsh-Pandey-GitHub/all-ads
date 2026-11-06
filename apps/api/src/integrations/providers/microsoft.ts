@@ -1,0 +1,26 @@
+import {creationSchemas} from '../creation-schemas';
+import {providerRequest} from '../http';
+import {type Credentials,type LiveConnector,IntegrationError} from '../types';
+import {account,assertBatch,report,row,requireVersion} from './common';
+import {csvRecords,downloadReport} from './download';
+export function microsoft(c:Credentials):LiveConnector{
+ requireVersion(c.version,['v13']);if(!/^\d+$/.test(c.accountId)||!Number.isSafeInteger(Number(c.accountId)))throw new IntegrationError('Microsoft requires a numeric account ID within the supported integer range',400);
+ const headers={Authorization:`Bearer ${c.accessToken}`,CustomerAccountId:c.accountId,CustomerId:c.customerId!,DeveloperToken:c.developerToken!};
+ const req=async(service:'campaign'|'report'|'account',path:string,method='POST',body?:unknown)=>{const base=service==='campaign'?'https://campaign.api.bingads.microsoft.com/CampaignManagement/v13':service==='account'?'https://clientcenter.api.bingads.microsoft.com/CustomerManagement/v13':'https://reporting.api.bingads.microsoft.com/Reporting/v13';const r=assertBatch(await providerRequest(base+path,headers,method,body));if(r.OperationErrors?.length||r.BatchErrors?.length||r.CampaignIds?.some((v:any)=>v==null))throw new IntegrationError('Microsoft returned campaign/report operation errors. Review the native manager.');return r;};
+ return {
+ async verify(){const {Account:r}=await req('account','/Account/Query','POST',{AccountId:Number(c.accountId)});return account(r?.Id,r?.Name,r?.CurrencyCode,r?.TimeZone);},
+ async list(){const result:any[]=[];for(const type of ['Search','Shopping','DynamicSearchAds','Audience','PerformanceMax']){const r=await req('campaign','/Campaigns/QueryByAccountId','POST',{AccountId:Number(c.accountId),CampaignType:type});if(!Array.isArray(r.Campaigns)&&r.Campaigns!==null)throw new IntegrationError('Invalid Microsoft campaign response');result.push(...(r.Campaigns||[]).map((v:any)=>({id:String(v.Id),name:v.Name,status:v.Status,budget:v.DailyBudget?.toString()})));}return [...new Map(result.map(v=>[v.id,v])).values()];},
+ async create(input){const s=creationSchemas.microsoft.parse(input.settings);return req('campaign','/Campaigns','POST',{AccountId:Number(c.accountId),Campaigns:[{Name:input.name,Status:'Paused',CampaignType:'Search',BudgetType:'DailyBudgetStandard',DailyBudget:s.dailyBudget,TimeZone:s.timeZone,BiddingScheme:{Type:'ManualCpcBiddingScheme'}}]});},
+ async update(remote,input){if(!/^\d+$/.test(remote)||!Number.isSafeInteger(Number(remote)))throw new IntegrationError('Invalid Microsoft campaign ID',400);return req('campaign','/Campaigns','PUT',{AccountId:Number(c.accountId),Campaigns:[{Id:Number(remote),...(input.name?{Name:input.name}:{}),...(input.status?{Status:input.status==='active'?'Active':'Paused'}:{})}]});},
+ async archive(remote){if(!/^\d+$/.test(remote)||!Number.isSafeInteger(Number(remote)))throw new IntegrationError('Invalid Microsoft campaign ID',400);return req('campaign','/Campaigns','DELETE',{AccountId:Number(c.accountId),CampaignIds:[Number(remote)]});},
+ async report(since,until,task){
+  const date=(v:string)=>{const [Year,Month,Day]=v.split('-').map(Number);return {Year,Month,Day};};
+  let id=task?.kind==='microsoft'&&task.since===since&&task.until===until?task.id:undefined;
+  if(!id){const r=await req('report','/GenerateReport/Submit','POST',{ReportRequest:{Type:'CampaignPerformanceReportRequest',ReportName:'AdOps campaign daily',Format:'Csv',FormatVersion:'2.0',ExcludeColumnHeaders:false,ExcludeReportHeader:true,ExcludeReportFooter:true,ReturnOnlyCompleteData:false,Aggregation:'Daily',Columns:['TimePeriod','CampaignId','Spend','Impressions','Clicks','Conversions','Revenue'],Scope:{AccountIds:[Number(c.accountId)]},Time:{CustomDateRangeStart:date(since),CustomDateRangeEnd:date(until),ReportTimeZone:'GreenwichMeanTimeDublinEdinburghLisbonLondon'}}});id=r.ReportRequestId;if(typeof id!=='string'||!id)throw new IntegrationError('Microsoft did not return a report request ID');return {...report([],'Microsoft report generation is pending.'),pending:{id,since,until,kind:'microsoft'}};}
+  const r=await req('report','/GenerateReport/Poll','POST',{ReportRequestId:id});const status=r.ReportRequestStatus;
+  if(status?.Status==='Pending')return {...report([],'Microsoft report generation is pending.'),pending:{id,since,until,kind:'microsoft'}};
+  if(status?.Status!=='Success'||!status.ReportDownloadUrl)throw new IntegrationError('Microsoft report failed or expired. Start a new report request.');
+  const csv=await downloadReport(status.ReportDownloadUrl,['bingads.microsoft.com','blob.core.windows.net']);const rows=csvRecords(csv).map(r=>{let d=r.TimePeriod;if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(d)){const [m,day,y]=d.split('/');d=`${y}-${m.padStart(2,'0')}-${day.padStart(2,'0')}`;}const numeric=(v:string)=>v?.replace(/,/g,'');return row(r.CampaignId,d,numeric(r.Spend),numeric(r.Impressions),numeric(r.Clicks),{conversions:numeric(r.Conversions),revenue:numeric(r.Revenue)});});return report(rows,'Microsoft CampaignPerformanceReport Daily. Monetary metrics are account currency; selected Microsoft reporting timezone; conversions are provider-defined and not automatically leads.','GreenwichMeanTimeDublinEdinburghLisbonLondon');
+ },
+ };
+}

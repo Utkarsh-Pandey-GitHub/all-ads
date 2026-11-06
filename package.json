@@ -1,0 +1,27 @@
+{
+  "name": "adops-ai",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "web": "npm run web -w @adops/client",
+    "api": "npm run dev -w @adops/api",
+    "build": "turbo build",
+    "typecheck": "turbo typecheck",
+    "test": "vitest run",
+    "android:dev": "npm run dev -w @adops/client -- --dev-client --localhost --port 8083",
+    "android:usb": "node scripts/android-usb.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.1.10",
+    "simple-icons": "^16.36.0",
+    "turbo": "^2.5.0",
+    "typescript": "~5.9.2",
+    "vitest": "^3.2.0"
+  },
+  "packageManager": "npm@11.20.0"
+}

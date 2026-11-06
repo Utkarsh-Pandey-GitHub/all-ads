@@ -1,0 +1,16 @@
+import {creationSchemas} from '../creation-schemas';
+import {providerRequest} from '../http';
+import {type Credentials,type LiveConnector,IntegrationError} from '../types';
+import {account,pages,remoteId,report,row,requireVersion} from './common';
+export function apple(c:Credentials):LiveConnector{
+ requireVersion(c.version,['v1']);if(!/^\d+$/.test(c.accountId))throw new IntegrationError('Apple ad account ID must be numeric',400);const base='https://api.ads.apple.com/v1',headers={Authorization:`Bearer ${c.accessToken}`,'X-AP-Context':`adAccountId=${c.accountId};`};
+ const req=(p:string,method='GET',body?:unknown)=>providerRequest(base+p,headers,method,body);
+ return {
+ async verify(){const {result:r}=await req('/ad-accounts/'+remoteId(c.accountId));return account(r?.id,r?.name,r?.currency,r?.timezone);},
+ async list(){return pages(async cursor=>{const offset=Number(cursor||0);const r=await req('/campaigns/query','POST',{pagination:{offset,pageSize:100,fetchTotalCount:true}});if(!Array.isArray(r.result)||!r.pagination)throw new IntegrationError('Invalid Apple campaign response');return {items:r.result.map((v:any)=>({id:String(v.id),name:v.name,status:v.status,budget:v.dailyBudget?.value?.amount})),next:offset+r.result.length<r.pagination.totalCount?String(offset+r.result.length):undefined};});},
+ async create(input){const s=creationSchemas.apple.parse(input.settings);return req('/campaigns','POST',{name:input.name,adAccountId:Number(c.accountId),startTime:s.startTime,status:'PAUSED',billingEvent:'TAPS',promotedObjectType:'APPSTORE_APP',promotedObjectId:s.appId,dailyBudget:{value:{amount:String(s.dailyBudget),currency:s.currency}},targeting:{countryOrRegion:{include:s.countries},supplyPlacement:{include:['APPSTORE_SEARCH_RESULTS']}},bidStrategy:{bidStrategyType:'MANUAL_CPT',bidStrategyGoal:'TAP'}});},
+ async update(remote,input){return req('/campaigns/'+remoteId(remote),'PUT',{...(input.name?{name:input.name}:{}),...(input.status?{status:input.status==='active'?'ENABLED':'PAUSED'}:{})});},
+ async archive(remote){return req('/campaigns/'+remoteId(remote),'DELETE');},
+ async report(since,until){const rows=await pages(async cursor=>{const offset=Number(cursor||0);const r=await req('/reports/apps/campaigns/query','POST',{pagination:{offset,pageSize:100},timeRange:{start:since,end:until,timeZone:'ORTZ',...(since!==until?{granularity:'DAILY'}:{})}});if(!Array.isArray(r.result?.rows)||!r.pagination)throw new IntegrationError('Invalid Apple campaign reporting response');return {items:r.result.rows,next:offset+r.result.rows.length<r.pagination.totalCount?String(offset+r.result.rows.length):undefined};});return report(rows.flatMap((r:any)=>{const points=since===until?[{...r.totalMetrics,date:since}]:r.granularMetrics;if(!Array.isArray(points))throw new IntegrationError('Apple did not return daily granular metrics');return points.map((m:any)=>row(r.metadata?.id,m.date,m.localSpend?.amount,m.impressions,m.taps,{conversions:m.totalInstalls}));}),'Apple Ads Platform API v1 App Store campaign/day metrics in account timezone. Taps are clicks; total installs are conversions, not leads. Apple Maps campaign delivery uses a separate report and is not mixed here.');},
+ };
+}

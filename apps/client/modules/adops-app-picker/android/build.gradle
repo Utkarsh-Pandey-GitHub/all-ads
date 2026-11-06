@@ -1,0 +1,13 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'com.adopsai.apppicker'
+version = '1.0.0'
+android {
+  namespace 'com.adopsai.apppicker'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}

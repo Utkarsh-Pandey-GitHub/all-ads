@@ -1,0 +1,5 @@
+import { createCipheriv,createDecipheriv,randomBytes } from 'node:crypto';
+import { IntegrationError, type Credentials } from './types';
+function key(){const value=process.env.CREDENTIAL_ENCRYPTION_KEY;if(!value||!/^[a-f0-9]{64}$/i.test(value))throw new IntegrationError('Set CREDENTIAL_ENCRYPTION_KEY to a 32-byte hex key on the API server',503);return Buffer.from(value,'hex');}
+export function seal(org:string,credentials:Credentials){const iv=randomBytes(12);const cipher=createCipheriv('aes-256-gcm',key(),iv);cipher.setAAD(Buffer.from(org));const encrypted=Buffer.concat([cipher.update(JSON.stringify(credentials),'utf8'),cipher.final()]);return [iv.toString('base64'),cipher.getAuthTag().toString('base64'),encrypted.toString('base64')].join('.');}
+export function unseal(org:string,value:string):Credentials{const [iv,tag,data]=value.split('.');const decipher=createDecipheriv('aes-256-gcm',key(),Buffer.from(iv,'base64'));decipher.setAAD(Buffer.from(org));decipher.setAuthTag(Buffer.from(tag,'base64'));return JSON.parse(Buffer.concat([decipher.update(Buffer.from(data,'base64')),decipher.final()]).toString('utf8'));}
