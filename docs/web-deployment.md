@@ -4,13 +4,13 @@ Production frontend: https://adops-ai-six.vercel.app
 
 Vercel project: `utkarsh-pandey-githubs-projects/adops-ai`. The root `vercel.json` exports the Expo web client to `apps/client/dist` and provides a single-page application rewrite. `.vercelignore` excludes local credentials, native build products, APKs, and account data.
 
-The production landing page was verified in a browser. This deployment currently hosts the frontend only. Online authentication and analysis are unavailable until a public HTTPS Node API is connected. Hosted web requests fail with an explicit configuration message instead of contacting a visitor's localhost. Android USB development still uses the local API.
+The production frontend is connected to `https://adops-api-d8r6.onrender.com/api/v1`. Health, CORS, registration, login, workspace loading, and authenticated analysis-question access were verified against the deployed API.
 
-## Connect the hosted API
+## Hosted API
 
-Deploy the Express API to a Node host with persistent storage and a worker process. The current analysis workflow writes checkpoints and uploaded app packages to disk, invokes REA, and continues work after HTTP responses. It cannot be deployed unchanged as a stateless Vercel function. Configure server-only credentials, a stable session signing secret, a credential encryption key, and the allowed client origin on the API host. Do not copy these values into frontend environment variables.
+The Express API runs on the Render Free service `adops-api` in Singapore. A free Render Postgres database stores users, workspaces, uploaded packages, creatives, and analysis checkpoints. REA uses a bounded 128 MB heap and one analysis runs at a time to fit the 512 MB service. Temporary package files are rehydrated for REA when needed.
 
-Set `EXPO_PUBLIC_API_URL` on the Vercel project to the API base URL ending in `/api/v1`, and rebuild the frontend. This is a public URL, not a token. Include `https://adops-ai-six.vercel.app` in the API's `CLIENT_ORIGINS`.
+`EXPO_PUBLIC_API_URL` is set in Vercel production and the EAS preview/production profiles. The URL is public; all service credentials remain private in Render. The free database expires on December 7, 2026 at approximately 2:42 AM IST, and must be upgraded or migrated before then.
 
 ## Deploy updates
 

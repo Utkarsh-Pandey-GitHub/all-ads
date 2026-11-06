@@ -13,7 +13,8 @@
     "typecheck": "turbo typecheck",
     "test": "vitest run",
     "android:dev": "npm run dev -w @adops/client -- --dev-client --localhost --port 8083",
-    "android:usb": "node scripts/android-usb.mjs"
+    "android:usb": "node scripts/android-usb.mjs",
+    "android:release": "node scripts/build-android-release.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

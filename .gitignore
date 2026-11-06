@@ -17,4 +17,7 @@ dist/
 **/android/**/build/
 **/android/local.properties
 artifacts/*.apk
+apps/client/android/app/*.jks
+apps/client/android/release-signing.properties
+apps/client/credentials.json
 .vercel
