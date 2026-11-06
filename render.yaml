@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: adops-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: adops-data
+          property: connectionString
+      - key: CLIENT_ORIGINS
+        value: https://adops-ai-six.vercel.app
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CREDENTIAL_ENCRYPTION_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openai/gpt-6-luna-pro
+      - key: OPENROUTER_DECISION_MODEL
+        value: typesafe/jev-1.14
+      - key: REQUIRE_DURABLE_STORAGE
+        value: "true"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=160
+      - key: REA_MAX_HEAP_MB
+        value: "128"
+      - key: REA_MAX_SEMANTIC_NODES
+        value: "400"
+      - key: ANALYSIS_CONCURRENCY
+        value: "1"
+      - key: SHARP_LOW_MEMORY
+        value: "true"
+databases:
+  - name: adops-data
+    plan: free
+    region: singapore
+    databaseName: adops
+    user: adops

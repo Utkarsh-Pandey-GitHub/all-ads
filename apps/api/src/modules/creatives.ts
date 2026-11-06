@@ -2,12 +2,13 @@ import {Router,type Request} from 'express';
 import {z} from 'zod';
 import sharp from 'sharp';
 import {randomUUID} from 'node:crypto';
-import {mkdir,writeFile,readFile,unlink} from 'node:fs/promises';
+import {mkdir,writeFile,readFile,unlink} from '../data-files';
 import {resolve,join} from 'node:path';
 import {read,mutate} from '../store';
 import {configured,generate,decide} from '../ai/openrouter';
 import {platformIds} from '../../../../packages/types/src/platforms';
 import type {Creative} from '../../../../packages/types/src';
+if(process.env.SHARP_LOW_MEMORY==='true'){sharp.concurrency(1);sharp.cache({memory:16,files:0,items:20});}
 const router=Router();
 const org=(r:Request)=>(r as Request & {user:{org:string}}).user.org;
 const dir=()=>resolve(process.env.DATA_DIR||'.data','creatives');

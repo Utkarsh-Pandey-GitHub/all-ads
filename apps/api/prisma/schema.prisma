@@ -19,3 +19,10 @@ model WorkspaceState {
   data Json
   updatedAt DateTime @updatedAt
 }
+
+// Uploads and analysis checkpoints must outlive an ephemeral web-service disk.
+model StoredFile {
+  key String @id
+  data Bytes
+  updatedAt DateTime @updatedAt
+}

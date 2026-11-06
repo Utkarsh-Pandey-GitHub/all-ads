@@ -59,7 +59,9 @@ class ApiController {
 }
 
 if(process.env.NODE_ENV==='production'&&!process.env.SESSION_SECRET)throw new Error('SESSION_SECRET required');
+if(process.env.REQUIRE_DURABLE_STORAGE==='true'&&!database)throw new Error('DATABASE_URL required for durable deployment');
 export const app=express();app.use(cors({origin:(process.env.CLIENT_ORIGINS||'http://localhost:8081,http://localhost:8082').split(',')}));app.use('/api/v1/analysis/artifacts',express.json({limit:'17mb'}));app.use('/api/v1/creatives',express.json({limit:'9mb'}));app.use('/api/v1/analytics/import',express.json({limit:'2mb'}));app.use(express.json({limit:'64kb'}));
+app.get('/api/v1/health',async(_req,res)=>{try{if(database)await database.$queryRaw`SELECT 1`;res.json({status:'ok',storage:database?'postgres':'local-development'});}catch{res.status(503).json({status:'unavailable'});}});
 const hits=new Map<string,{count:number;until:number}>();
 app.use((req,res,next)=>{const key=req.ip||'local';const now=Date.now();if(hits.size>10000)hits.clear();let hit=hits.get(key);if(!hit||hit.until<now){hit={count:0,until:now+60000};hits.set(key,hit);}if(++hit.count>120){res.status(429).json({error:'Too many requests'});return;}next();});
 const auth=new AuthController();const api=new ApiController();

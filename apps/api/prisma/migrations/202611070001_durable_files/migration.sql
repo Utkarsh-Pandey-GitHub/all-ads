@@ -1,0 +1,1 @@
+CREATE TABLE "StoredFile" ("key" TEXT PRIMARY KEY, "data" BYTEA NOT NULL, "updatedAt" TIMESTAMP(3) NOT NULL);

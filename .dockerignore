@@ -1,0 +1,14 @@
+.git
+node_modules
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/.data
+**/.expo
+**/.turbo
+**/.vercel
+apps/client/android
+artifacts
+docs
+tests

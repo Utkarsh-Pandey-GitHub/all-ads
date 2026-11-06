@@ -1,4 +1,4 @@
-import {mkdir,readFile,writeFile,rename,readdir} from 'node:fs/promises';
+import {mkdir,readFile,writeFile,rename,readdir,materialize} from '../data-files';
 import {resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
@@ -28,7 +28,7 @@ export async function createJob(org:string,raw:unknown){
  if(input.artifactId)await artifact(org,input.artifactId);
  const now=new Date().toISOString();const job:AnalysisJob={id:randomUUID(),input,status:'queued',stage:'Queued for company inspection',progress:0,createdAt:now,updatedAt:now,warnings:[],answers:[],questionVersion:marketingQuestionVersion};await saveJob(org,job);return job;
 }
-export async function artifact(org:string,id:string):Promise<{id:string;path:string;name:string;size:number}>{try{const folder=resolve(orgFolder(org),'artifacts',z.string().uuid().parse(id));const meta=JSON.parse(await readFile(resolve(folder,'metadata.json'),'utf8'));return {...meta,path:resolve(folder,'package'+meta.extension)};}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')throw new AnalysisError('Uploaded app not found in this workspace.',404);throw e;}}
+export async function artifact(org:string,id:string):Promise<{id:string;path:string;name:string;size:number}>{try{const folder=resolve(orgFolder(org),'artifacts',z.string().uuid().parse(id));const meta=JSON.parse(await readFile(resolve(folder,'metadata.json'),'utf8'));const path=resolve(folder,'package'+meta.extension);await materialize(path);return {...meta,path};}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')throw new AnalysisError('Uploaded app not found in this workspace.',404);throw e;}}
 function context(job:AnalysisJob){return {input:job.input,observations:job.evidence?.pages.map(p=>({url:p.url,title:p.title,text:p.text.slice(0,7000)})),rea:job.evidence?.rea,limitations:job.evidence?.limitations};}
 function writingEvidence(job:AnalysisJob){
  // Source snapshots and probability distributions stay in the audit ledger.
@@ -94,4 +94,4 @@ async function execute(org:string,job:AnalysisJob){
   await saveJob(org,job);
  }
 }
-export function startJob(org:string,job:AnalysisJob){if(running.has(job.id))throw new AnalysisError('This analysis is already running.',409);if(activeOrganizations.has(org))throw new AnalysisError('An analysis is already running in this workspace.',409);if(running.size>=2)throw new AnalysisError('The analysis worker is busy. Try resume shortly.',429);running.add(job.id);activeOrganizations.add(org);void execute(org,job).finally(()=>{running.delete(job.id);activeOrganizations.delete(org);}).catch(()=>{});}
+export function startJob(org:string,job:AnalysisJob){if(running.has(job.id))throw new AnalysisError('This analysis is already running.',409);if(activeOrganizations.has(org))throw new AnalysisError('An analysis is already running in this workspace.',409);if(running.size>=Math.max(1,Math.min(2,Number(process.env.ANALYSIS_CONCURRENCY)||2)))throw new AnalysisError('The analysis worker is busy. Try resume shortly.',429);running.add(job.id);activeOrganizations.add(org);void execute(org,job).finally(()=>{running.delete(job.id);activeOrganizations.delete(org);}).catch(()=>{});}
