@@ -11,4 +11,4 @@ RUN npx prisma generate --schema apps/api/prisma/schema.prisma && npm run build 
 WORKDIR /app/apps/api
 ENV NODE_ENV=production DATA_DIR=/tmp/adops-data PORT=10000
 EXPOSE 10000
-CMD ["sh", "-c", "../../node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma && exec node dist/apps/api/src/main.js"]
+CMD ["sh", "-c", "set -a && . /etc/secrets/adops.env && set +a && ../../node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma && exec node dist/apps/api/src/main.js"]
